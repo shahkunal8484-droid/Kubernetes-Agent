@@ -265,3 +265,54 @@ Add startup validation checks
 - Networking Issues
 
 ```
+
+---
+
+# Project Foundation
+
+The repository root contains the `backend/` and `frontend/` applications, plus Docker Compose configuration and documentation. The HLD above is retained as the longer-term product design; the current foundation deliberately does not implement cluster investigation, AI reasoning, authentication, or investigation APIs.
+
+## Requirements
+
+- Docker Engine with the Docker Compose plugin for the containerized setup
+- Or, for local development, Python 3.12+ and Node.js 20+
+
+## Run with Docker Compose
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+The frontend is available at <http://localhost:3000> and the backend health endpoint at <http://localhost:8000/health>. Compose starts the frontend after the backend health check passes. The backend configuration has safe defaults, so no API key or Kubernetes configuration is required to run this foundation.
+
+To supply backend settings to Compose, create a root `.env` file based on `backend/.env.example`. For local frontend development, copy `frontend/.env.example` to `frontend/.env.local`.
+
+## Run locally
+
+Start the backend in one terminal:
+
+```bash
+cd backend
+python -m venv .venv
+# Activate the virtual environment, then:
+pip install -r requirements-dev.txt
+cp .env.example .env
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Start the frontend in another terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+The backend exposes `GET /health`, returning `{"status":"healthy","service":"ai-kubernetes-agent"}`. The frontend is a static foundation page; its investigation button is presentational and does not start a cluster investigation.
+
+## Configuration
+
+Backend settings are read from environment variables (or `backend/.env` for local runs): `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, and `KUBECONFIG_PATH`. The frontend uses `NEXT_PUBLIC_API_BASE_URL`, defaulting to `http://localhost:8000`. See the backend and frontend `.env.example` files for the starter values.
